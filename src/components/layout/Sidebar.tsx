@@ -1,59 +1,47 @@
 import { Link, useLocation } from 'react-router-dom';
 import { cn } from '../../lib/utils';
 import { LayoutDashboard, Wrench, Users, Calendar, ClipboardList, Settings, FileText } from 'lucide-react';
-
-const navItems = [
-    { name: 'Dashboard', href: '/', icon: LayoutDashboard },
-    { name: 'Requests', href: '/requests', icon: ClipboardList },
-    { name: 'Equipment', href: '/equipment', icon: Wrench },
-    { name: 'Teams', href: '/teams', icon: Users },
-    { name: 'Calendar', href: '/calendar', icon: Calendar },
-    { name: 'Instructions', href: '/instructions', icon: FileText },
-];
+import { useApp } from '../../context/AppContext';
 
 export function Sidebar() {
+    const { user } = useApp();
     const location = useLocation();
 
+    const navigation = [
+        { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard, roles: ['Admin', 'Manager', 'Head'] },
+        { name: 'Equipment', href: '/equipment', icon: Wrench, roles: ['Admin', 'Manager', 'Head', 'Technician'] },
+        { name: 'Requests', href: '/requests', icon: FileText, roles: ['Admin', 'Manager', 'Technician'] },
+        { name: 'My Tasks', href: '/my-tasks', icon: ClipboardList, roles: ['Technician'] }, // New
+        { name: 'Calendar', href: '/calendar', icon: Calendar, roles: ['Manager', 'Admin'] }, // New
+        { name: 'Settings', href: '/settings', icon: Settings, roles: ['Admin'] },
+    ];
+
+    const filteredNav = navigation.filter(item => user && item.roles.includes(user.role));
+
     return (
-        <div className="flex flex-col h-screen w-64 bg-card border-r border-border">
-            <div className="p-6">
-                <div className="flex items-center space-x-2">
-                    <div className="h-8 w-8 bg-primary rounded-lg flex items-center justify-center">
-                        <Wrench className="h-5 w-5 text-primary-foreground" />
-                    </div>
-                    <span className="text-xl font-bold text-foreground">GearGuard</span>
-                </div>
-            </div>
-
-            <nav className="flex-1 px-4 space-y-2">
-                {navItems.map((item) => {
-                    const isActive = location.pathname === item.href;
-                    return (
-                        <Link
-                            key={item.href}
-                            to={item.href}
-                            className={cn(
-                                "flex items-center space-x-3 px-3 py-2 rounded-md text-sm font-medium transition-colors",
-                                isActive
-                                    ? "bg-primary/10 text-primary"
-                                    : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
-                            )}
-                        >
-                            <item.icon className="h-5 w-5" />
-                            <span>{item.name}</span>
-                        </Link>
-                    );
-                })}
-            </nav>
-
-            <div className="p-4 border-t border-border">
-                <Link
-                    to="/settings"
-                    className="flex items-center space-x-3 px-3 py-2 rounded-md text-sm font-medium text-muted-foreground hover:bg-accent hover:text-accent-foreground"
-                >
-                    <Settings className="h-5 w-5" />
-                    <span>Settings</span>
-                </Link>
+        <div className="flex h-full w-64 flex-col border-r border-border bg-card">
+            <div className="flex-1 overflow-y-auto py-4">
+                <nav className="space-y-1 px-3">
+                    {filteredNav.map((item) => {
+                        const Icon = item.icon;
+                        const isActive = location.pathname === item.href;
+                        return (
+                            <Link
+                                key={item.name}
+                                to={item.href}
+                                className={cn(
+                                    "flex items-center rounded-md px-3 py-2 text-sm font-medium transition-colors",
+                                    isActive
+                                        ? "bg-primary/10 text-primary"
+                                        : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                                )}
+                            >
+                                <Icon className="mr-3 h-5 w-5" />
+                                {item.name}
+                            </Link>
+                        );
+                    })}
+                </nav>
             </div>
         </div>
     );

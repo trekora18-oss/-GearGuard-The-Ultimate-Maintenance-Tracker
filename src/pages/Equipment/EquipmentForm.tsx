@@ -3,20 +3,23 @@ import type { Equipment, EquipmentStatus } from '../../types';
 import { Button } from '../../components/common/Button';
 import { useApp } from '../../context/AppContext';
 
+import { useNavigate } from 'react-router-dom';
+
 interface EquipmentFormProps {
     initialData?: Equipment | null;
-    onClose: () => void;
+    onClose?: () => void;
 }
 
 export default function EquipmentForm({ initialData, onClose }: EquipmentFormProps) {
     const { addEquipment, updateEquipment } = useApp();
+    const navigate = useNavigate();
 
     const [formData, setFormData] = useState<Partial<Equipment>>({
         name: '',
         serialNumber: '',
         category: '',
         location: '',
-        assignedCompany: 'GearGuard Inc.',
+        departmentId: 'Production', // Updated to match new schema
         status: 'Operational',
         healthScore: 100,
     });
@@ -26,6 +29,11 @@ export default function EquipmentForm({ initialData, onClose }: EquipmentFormPro
             setFormData(initialData);
         }
     }, [initialData]);
+
+    const handleClose = () => {
+        if (onClose) onClose();
+        else navigate('/equipment');
+    };
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
@@ -41,7 +49,7 @@ export default function EquipmentForm({ initialData, onClose }: EquipmentFormPro
         } else {
             addEquipment(equipmentData);
         }
-        onClose();
+        handleClose();
     };
 
     return (
@@ -117,7 +125,7 @@ export default function EquipmentForm({ initialData, onClose }: EquipmentFormPro
             </div>
 
             <div className="flex justify-end space-x-2 pt-4">
-                <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
+                <Button type="button" variant="outline" onClick={handleClose}>Cancel</Button>
                 <Button type="submit">{initialData ? 'Update Equipment' : 'Create Equipment'}</Button>
             </div>
         </form>
